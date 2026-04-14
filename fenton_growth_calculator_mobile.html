@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0d2340"/>
+<title>Fenton Growth Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#0d2340;--navy2:#1a3558;--teal:#0e7490;--teal2:#0891b2;--cyan:#06b6d4;
+  --green:#16a34a;--green-bg:#dcfce7;--red:#dc2626;--red-bg:#fee2e2;
+  --amber:#d97706;--amber-bg:#fef3c7;--slate:#475569;--slate2:#94a3b8;
+  --border:#e2e8f0;--bg:#f0f4f8;--white:#ffffff;--r:16px;--r-sm:10px;
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+  background:var(--bg);color:var(--navy);min-height:100dvh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased}
+
+/* HEADER */
+.ah{position:sticky;top:0;z-index:200;background:var(--navy);
+  padding:calc(12px + var(--sat)) calc(20px + var(--sar)) 14px calc(20px + var(--sal));
+  display:flex;align-items:center;gap:12px;box-shadow:0 2px 20px rgba(0,0,0,.35)}
+.ah-ico{width:38px;height:38px;flex-shrink:0;border-radius:10px;
+  background:linear-gradient(135deg,var(--teal2),var(--cyan));
+  display:flex;align-items:center;justify-content:center;font-size:20px}
+.ah-txt h1{font-size:15px;font-weight:700;color:var(--white);letter-spacing:-.02em;line-height:1.25}
+.ah-txt p{font-size:10.5px;color:var(--slate2);margin-top:1px}
+.ah-bdg{margin-left:auto;flex-shrink:0;background:var(--teal);color:var(--white);
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 9px;border-radius:20px}
+
+/* SCROLL */
+.sc{padding:16px calc(16px + var(--sar)) calc(108px + var(--sab)) calc(16px + var(--sal));
+  display:flex;flex-direction:column;gap:13px;max-width:600px;margin:0 auto}
+
+/* BANNERS */
+.bn{border-radius:var(--r-sm);padding:12px 14px;font-size:12.5px;line-height:1.55;
+  display:flex;gap:9px;align-items:flex-start}
+.bn-ico{flex-shrink:0;font-size:14px;margin-top:1px}
+.bn-up{background:#ecfdf5;border:1px solid #86efac;color:#14532d}
+.bn-wn{background:#fffbeb;border:1px solid #fde68a;color:#78350f}
+.bn a{color:inherit;font-weight:700;text-decoration:none}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--r);overflow:hidden;
+  box-shadow:0 1px 4px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05)}
+.ch{background:linear-gradient(90deg,var(--navy),var(--navy2));padding:13px 16px;
+  display:flex;align-items:center;gap:9px}
+.ch h2{font-size:13.5px;font-weight:600;color:var(--white);letter-spacing:-.01em}
+.cb{padding:16px}
+
+/* SEX TOGGLE */
+.stg{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--r-sm);
+  border:1.5px solid var(--border);overflow:hidden}
+.stg input[type=radio]{display:none}
+.stg label{display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:48px;font-size:14px;font-weight:500;cursor:pointer;
+  color:var(--slate);background:var(--white);transition:background .18s,color .18s;
+  -webkit-tap-highlight-color:transparent;user-select:none}
+.stg input:checked+label{background:var(--navy);color:var(--white)}
+
+/* SECTION LABEL */
+.sl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--slate2);margin:14px 0 9px}
+
+/* FIELD - font-size:16px prevents iOS auto-zoom */
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-size:11.5px;font-weight:600;color:var(--slate);
+  text-transform:uppercase;letter-spacing:.07em}
+.fld input{width:100%;min-height:48px;padding:13px 14px;
+  font-size:16px;font-family:'JetBrains Mono',monospace;font-weight:500;
+  color:var(--navy);background:#f8fafc;border:1.5px solid var(--border);
+  border-radius:var(--r-sm);-webkit-appearance:none;appearance:none;
+  transition:border .18s,background .18s;outline:none}
+.fld input::-webkit-inner-spin-button,.fld input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.fld input[type=number]{-moz-appearance:textfield}
+.fld input:focus{border-color:var(--teal2);background:var(--white);
+  box-shadow:0 0 0 3px rgba(8,145,178,.14)}
+.fld input.ok{border-color:#a5f3fc;background:#f0fdfe}
+.fld .ht{font-size:11px;color:var(--slate2);padding-left:2px}
+
+/* GRIDS */
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* ERR */
+.er{font-size:11.5px;color:var(--red);display:none;padding:4px 2px}
+.er.show{display:block}
+.dvd{height:1px;background:var(--border);margin:14px 0 0}
+
+/* BOTTOM BAR */
+.bb{position:fixed;bottom:0;left:0;right:0;z-index:150;
+  background:rgba(255,255,255,.93);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  padding:10px calc(20px + var(--sar)) calc(10px + var(--sab)) calc(20px + var(--sal));
+  display:flex;gap:10px}
+.btn-c{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:14px;cursor:pointer;font-family:'Inter',sans-serif;
+  font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  color:var(--white);letter-spacing:-.01em;box-shadow:0 4px 16px rgba(8,145,178,.4);
+  -webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .12s;user-select:none}
+.btn-c:active{opacity:.85;transform:scale(.98)}
+.btn-r{min-height:52px;min-width:52px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;border:1.5px solid var(--border);border-radius:14px;cursor:pointer;
+  background:var(--white);font-size:20px;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.btn-r:active{background:#f1f5f9}
+
+/* RESULTS */
+#res{display:none;flex-direction:column;gap:12px}
+#res.on{display:flex}
+
+/* STRIP */
+.rstrip{background:linear-gradient(120deg,var(--navy),var(--navy2) 60%,#1e4976);
+  border-radius:var(--r);padding:16px;color:var(--white);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+  box-shadow:0 4px 16px rgba(13,35,64,.25)}
+.rstrip .pn{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.rstrip .ps{font-size:11.5px;color:#93c5fd;margin-top:3px}
+.rstrip .rh{text-align:right;font-size:11px;color:#93c5fd;flex-shrink:0}
+
+/* METRIC CARD */
+.mc{background:var(--white);border-radius:var(--r);overflow:hidden;
+  box-shadow:0 1px 4px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04)}
+.mch{padding:11px 16px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border)}
+.mch .ml{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--slate2)}
+.mch .mv{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--navy);font-weight:500}
+.mcb{padding:14px 16px}
+.pr{display:flex;align-items:flex-end;gap:6px;margin-bottom:6px}
+.pb{font-family:'JetBrains Mono',monospace;font-size:44px;font-weight:600;line-height:1;color:var(--navy)}
+.ps2{font-size:18px;color:var(--slate2);margin-bottom:5px}
+.zb{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;margin-bottom:8px}
+.zn2{background:var(--red-bg);color:var(--red)}
+.zn1{background:#ffedd5;color:#c2410c}
+.zok{background:var(--green-bg);color:var(--green)}
+.zp1{background:var(--amber-bg);color:var(--amber)}
+.zp2{background:#fde68a;color:#92400e}
+
+/* GRADIENT BAR */
+.gb{margin:10px 0 6px}
+.gbt{position:relative;height:10px;border-radius:5px;
+  background:linear-gradient(90deg,#ef4444 0%,#f97316 15%,#fbbf24 25%,
+  #22c55e 50%,#fbbf24 75%,#f97316 85%,#ef4444 100%)}
+.gbth{position:absolute;top:50%;width:18px;height:18px;background:var(--white);
+  border:2.5px solid var(--navy);border-radius:50%;transform:translate(-50%,-50%);
+  box-shadow:0 2px 6px rgba(0,0,0,.22);transition:left .5s cubic-bezier(.34,1.56,.64,1)}
+.gbl{display:flex;justify-content:space-between;margin-top:4px;
+  font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--slate2)}
+.mm{font-size:11.5px;color:var(--slate2);margin-top:6px}
+.mm b{color:var(--navy)}
+
+/* PILL */
+.cp{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;
+  font-size:12px;font-weight:700;margin-top:4px}
+.csga{background:var(--red-bg);color:#991b1b}
+.caga{background:var(--green-bg);color:#166534}
+.clga{background:var(--amber-bg);color:#92400e}
+.cna{background:#f1f5f9;color:var(--slate)}
+.cdot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* SUMMARY */
+.sc2{background:var(--white);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.sc2h{background:#f8fafc;padding:11px 16px;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.09em;color:var(--slate2);border-bottom:1px solid var(--border)}
+.sr{display:flex;align-items:center;justify-content:space-between;
+  padding:13px 16px;gap:8px;border-bottom:1px solid var(--border)}
+.sr:last-child{border-bottom:none}
+.sr .sn{font-size:13px;font-weight:600}
+.sr .sp{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--slate2);margin-top:2px}
+
+/* REF TABLE */
+.rc{background:var(--white);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.rtb{width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;background:none;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;color:var(--navy);
+  -webkit-tap-highlight-color:transparent}
+.rtb .cv{font-size:16px;transition:transform .25s}
+.rtb.open .cv{transform:rotate(180deg)}
+.rw{display:none;overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--border)}
+.rw.open{display:block}
+.rt{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;white-space:nowrap;min-width:300px}
+.rt th{padding:9px 10px;background:#f1f5f9;font-size:11px;font-weight:700;
+  color:var(--navy);border-bottom:2px solid var(--border)}
+.rt td{padding:7px 10px;border-bottom:1px solid #f1f5f9}
+.rt tr:nth-child(even) td{background:#fafafa}
+.rt td:first-child{font-weight:700}
+.rt td:nth-child(2){color:var(--red)}
+.rt td:nth-child(3){color:#f97316}
+.rt td:nth-child(4){color:var(--green);font-weight:700}
+.rt td:nth-child(5){color:#f97316}
+.rt td:nth-child(6){color:var(--red)}
+.rf{padding:9px 12px;font-size:10.5px;color:var(--slate2);border-top:1px solid #f1f5f9}
+
+/* CITE */
+.ct{background:var(--white);border-radius:var(--r-sm);padding:13px 14px;
+  font-size:11px;color:var(--slate2);line-height:1.6;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.ct a{color:var(--teal);text-decoration:none;font-weight:600}
+
+/* DESKTOP */
+@media(min-width:560px){
+  .mcb{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
+  .mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+}
+@media(max-width:559px){.mrow{display:flex;flex-direction:column;gap:12px}}
+@media print{.ah,.bb,.bn{display:none}body{background:white}#res{display:flex!important}}
+</style>
+</head>
+<body>
+
+<header class="ah">
+  <div class="ah-ico">📈</div>
+  <div class="ah-txt">
+    <h1>Fenton Growth Calculator</h1>
+    <p>Preterm · Weight · Length · Head Circumference</p>
+  </div>
+  <span class="ah-bdg">2013</span>
+</header>
+
+<div class="sc">
+  <div class="bn bn-up">
+    <span class="bn-ico">🆕</span>
+    <div><strong>2025 Update:</strong> 3rd-generation chart available at
+      <a href="https://ucalgary.ca/resource/preterm-growth-chart/preterm-growth-chart" target="_blank">FentonGrowth.ca</a>.
+      This tool uses validated <strong>Fenton 2013</strong> LMS parameters.</div>
+  </div>
+  <div class="bn bn-wn">
+    <span class="bn-ico">⚠️</span>
+    <div><strong>Clinical reference only.</strong> For preterm infants &lt;37 wks GA, 22–50 wks PMA.
+      Verify at <a href="https://peditools.org/fenton2013/" target="_blank">peditools.org</a>.</div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><span>👶</span><h2>Patient Details</h2></div>
+    <div class="cb">
+      <div class="sl">Sex</div>
+      <div class="stg">
+        <input type="radio" name="sex" id="sm" value="male" checked/>
+        <label for="sm">♂ Boy (Male)</label>
+        <input type="radio" name="sex" id="sf" value="female"/>
+        <label for="sf">♀ Girl (Female)</label>
+      </div>
+
+      <div class="sl">Post-Menstrual Age (PMA)</div>
+      <div class="r2">
+        <div class="fld">
+          <label for="gaw">Weeks</label>
+          <input type="number" id="gaw" inputmode="numeric" pattern="[0-9]*"
+                 min="22" max="50" placeholder="22 – 50" autocomplete="off"/>
+          <span class="ht">22 to 50 weeks</span>
+        </div>
+        <div class="fld">
+          <label for="gad">+ Days</label>
+          <input type="number" id="gad" inputmode="numeric" pattern="[0-9]*"
+                 min="0" max="6" placeholder="0 – 6" value="0" autocomplete="off"/>
+          <span class="ht">Extra days (0–6)</span>
+        </div>
+      </div>
+      <div class="er" id="gaerr">⚠ Enter gestational weeks between 22 and 50.</div>
+
+      <div class="dvd"></div>
+      <div class="sl">Measurements — enter at least one</div>
+      <div class="r3">
+        <div class="fld">
+          <label for="iwt">Weight</label>
+          <input type="number" id="iwt" inputmode="decimal" min="100" max="8000" step="1" placeholder="g" autocomplete="off"/>
+          <span class="ht">grams</span>
+        </div>
+        <div class="fld">
+          <label for="ilen">Length</label>
+          <input type="number" id="ilen" inputmode="decimal" min="10" max="70" step="0.1" placeholder="cm" autocomplete="off"/>
+          <span class="ht">cm</span>
+        </div>
+        <div class="fld">
+          <label for="ihc">Head</label>
+          <input type="number" id="ihc" inputmode="decimal" min="10" max="55" step="0.1" placeholder="cm" autocomplete="off"/>
+          <span class="ht">HC cm</span>
+        </div>
+      </div>
+      <div class="er" id="measerr">⚠ Enter at least one measurement.</div>
+    </div>
+  </div>
+
+  <div id="res">
+    <div class="rstrip">
+      <div><div class="pn" id="rt">—</div><div class="ps" id="rs">—</div></div>
+      <div class="rh"><div>Fenton 2013</div><div id="rd">—</div></div>
+    </div>
+    <div class="mrow" id="mrow"></div>
+    <div class="sc2">
+      <div class="sc2h">📋 Classification Summary</div>
+      <div id="srows"></div>
+    </div>
+  </div>
+
+  <div class="rc">
+    <button class="rtb" id="rtbtn" onclick="toggleRef()" aria-expanded="false">
+      <span>📊 Weight Reference Table (grams)</span>
+      <span class="cv">▾</span>
+    </button>
+    <div class="rw" id="rwrap">
+      <table class="rt">
+        <thead><tr><th>Wk</th><th>3rd</th><th>10th</th><th>50th</th><th>90th</th><th>97th</th></tr></thead>
+        <tbody id="rbody"></tbody>
+      </table>
+      <div class="rf">Values in grams · <span id="rsl">♂ Boys</span> · Fenton 2013 LMS parameters</div>
+    </div>
+  </div>
+
+  <div class="ct">
+    📚 <strong>Reference:</strong> Fenton TR &amp; Kim JH. <em>BMC Pediatrics</em> 2013;13:59 ·
+    LMS: Cole TJ. <em>Stat Med</em> 1992 ·
+    <a href="https://peditools.org/fenton2013/" target="_blank">Verify at PediTools ↗</a>
+  </div>
+</div>
+
+<div class="bb">
+  <button class="btn-r" onclick="resetForm()" aria-label="Reset">↺</button>
+  <button class="btn-c" onclick="calculate()">📊 Calculate Percentiles</button>
+</div>
+
+<script>
+const LMS={
+  male:{
+    weight:[[22,.3487,522,.194],[23,.3237,609,.1869],[24,.2983,710,.1799],[25,.2727,827,.1729],[26,.2466,964,.166],[27,.2197,1124,.1592],[28,.1916,1313,.1525],[29,.1619,1533,.1459],[30,.13,1787,.1394],[31,.0953,2073,.1332],[32,.0573,2390,.1275],[33,.0152,2727,.1225],[34,-.031,3064,.1183],[35,-.0803,3384,.1151],[36,-.1313,3672,.1129],[37,-.1834,3755,.117],[38,-.2358,3815,.1217],[39,-.288,3876,.1271],[40,-.3394,3940,.1331],[41,-.3895,4006,.1396],[42,-.438,4073,.1465],[43,-.4847,4141,.1537],[44,-.5291,4210,.1612],[45,-.5709,4279,.1688],[46,-.6101,4348,.1766],[47,-.6463,4417,.1845],[48,-.6795,4485,.1925],[49,-.7096,4552,.2005],[50,-.7366,4618,.2085]],
+    length:[[22,1,27.23,.0539],[23,1,28.83,.0522],[24,1,30.45,.0506],[25,1,32.11,.0489],[26,1,33.78,.0473],[27,1,35.43,.0457],[28,1,37.05,.0441],[29,1,38.62,.0425],[30,1,40.12,.0409],[31,1,41.56,.0394],[32,1,42.91,.038],[33,1,44.19,.0366],[34,1,45.39,.0353],[35,1,46.51,.0342],[36,1,47.55,.0332],[37,1,48.49,.0343],[38,1,49.32,.036],[39,1,50.09,.0379],[40,1,50.82,.04],[41,1,51.51,.0421],[42,1,52.16,.0443],[43,1,52.78,.0465],[44,1,53.37,.0487],[45,1,53.93,.0509],[46,1,54.46,.0531],[47,1,54.96,.0553],[48,1,55.44,.0574],[49,1,55.9,.0595],[50,1,56.33,.0615]],
+    hc:[[22,1.47,19.83,.04],[23,1.47,21.12,.0386],[24,1.47,22.38,.0373],[25,1.47,23.6,.036],[26,1.47,24.78,.0349],[27,1.47,25.9,.0339],[28,1.47,26.97,.033],[29,1.47,27.99,.0322],[30,1.47,28.96,.0315],[31,1.47,29.87,.031],[32,1.47,30.74,.0305],[33,1.47,31.55,.0302],[34,1.47,32.31,.03],[35,1.47,33.02,.03],[36,1.47,33.67,.0301],[37,1.47,34.08,.032],[38,1.47,34.48,.0341],[39,1.47,34.87,.0363],[40,1.47,35.26,.0388],[41,1.47,35.64,.0413],[42,1.47,36.01,.0439],[43,1.47,36.37,.0466],[44,1.47,36.72,.0492],[45,1.47,37.06,.0519],[46,1.47,37.38,.0545],[47,1.47,37.7,.0572],[48,1.47,38,.0598],[49,1.47,38.3,.0623],[50,1.47,38.58,.0648]],
+  },
+  female:{
+    weight:[[22,.366,501,.193],[23,.3394,584,.1859],[24,.3127,680,.1789],[25,.2856,793,.172],[26,.2578,925,.1652],[27,.2291,1079,.1585],[28,.1991,1259,.1519],[29,.1677,1468,.1454],[30,.1345,1707,.1391],[31,.099,1974,.133],[32,.0609,2264,.1274],[33,.0196,2567,.1224],[34,-.0246,2868,.1182],[35,-.0711,3149,.115],[36,-.1188,3395,.1128],[37,-.1671,3477,.1166],[38,-.2153,3539,.1211],[39,-.263,3602,.1263],[40,-.3099,3668,.1322],[41,-.3556,3736,.1384],[42,-.4,3806,.1451],[43,-.4428,3876,.152],[44,-.484,3947,.1592],[45,-.5233,4018,.1665],[46,-.5606,4089,.174],[47,-.5959,4159,.1815],[48,-.629,4228,.1891],[49,-.6598,4296,.1968],[50,-.6883,4362,.2044]],
+    length:[[22,1,26.71,.0538],[23,1,28.32,.0521],[24,1,29.95,.0505],[25,1,31.6,.0488],[26,1,33.27,.0472],[27,1,34.92,.0456],[28,1,36.54,.044],[29,1,38.12,.0425],[30,1,39.63,.041],[31,1,41.06,.0395],[32,1,42.41,.0381],[33,1,43.68,.0368],[34,1,44.87,.0355],[35,1,45.97,.0345],[36,1,46.99,.0335],[37,1,47.9,.0347],[38,1,48.7,.0365],[39,1,49.44,.0384],[40,1,50.14,.0405],[41,1,50.81,.0426],[42,1,51.44,.0448],[43,1,52.04,.047],[44,1,52.61,.0492],[45,1,53.16,.0514],[46,1,53.68,.0536],[47,1,54.17,.0557],[48,1,54.64,.0578],[49,1,55.09,.0599],[50,1,55.52,.0619]],
+    hc:[[22,1.36,19.39,.0415],[23,1.36,20.67,.0401],[24,1.36,21.92,.0387],[25,1.36,23.14,.0374],[26,1.36,24.31,.0362],[27,1.36,25.43,.0351],[28,1.36,26.5,.0341],[29,1.36,27.52,.0333],[30,1.36,28.48,.0326],[31,1.36,29.38,.032],[32,1.36,30.24,.0315],[33,1.36,31.04,.0311],[34,1.36,31.79,.0309],[35,1.36,32.48,.0309],[36,1.36,33.12,.031],[37,1.36,33.51,.033],[38,1.36,33.9,.0352],[39,1.36,34.28,.0375],[40,1.36,34.66,.04],[41,1.36,35.03,.0426],[42,1.36,35.39,.0453],[43,1.36,35.74,.048],[44,1.36,36.08,.0507],[45,1.36,36.41,.0535],[46,1.36,36.73,.0562],[47,1.36,37.04,.059],[48,1.36,37.34,.0617],[49,1.36,37.63,.0644],[50,1.36,37.91,.067]],
+  }
+};
+function ncdf(z){const a=[.254829592,-.284496736,1.421413741,-1.453152027,1.061405429],p=.3275911;const s=z<0?-1:1;const x=Math.abs(z)/Math.SQRT2;const t=1/(1+p*x);const y=1-(((((a[4]*t+a[3])*t+a[2])*t+a[1])*t+a[0])*t)*Math.exp(-x*x);return .5*(1+s*y)}
+function ninv(p){const c=[2.515517,.802853,.010328],d=[1.432788,.189269,.001308];if(p<=0)return-Infinity;if(p>=1)return Infinity;const q=p<.5?p:1-p,t=Math.sqrt(-2*Math.log(q));const z=t-(c[0]+c[1]*t+c[2]*t*t)/(1+d[0]*t+d[1]*t*t+d[2]*t*t*t);return p<.5?-z:z}
+function lz(x,L,M,S){return Math.abs(L)<1e-10?Math.log(x/M)/S:(Math.pow(x/M,L)-1)/(L*S)}
+function interp(tbl,wks){const lo=Math.floor(wks),hi=Math.ceil(wks);const rL=tbl.find(r=>r[0]===lo),rH=tbl.find(r=>r[0]===hi);if(!rL)return null;if(lo===hi||!rH)return[rL[1],rL[2],rL[3]];const f=wks-lo;return[rL[1]+f*(rH[1]-rL[1]),rL[2]+f*(rH[2]-rL[2]),rL[3]+f*(rH[3]-rL[3])]}
+function dc(val,sex,par,wks){const lms=interp(LMS[sex][par],wks);if(!lms)return null;const[L,M,S]=lms,z=lz(val,L,M,S);return{z:+z.toFixed(2),pct:+(ncdf(z)*100).toFixed(1),M,L,S}}
+function pv(p,L,M,S){const z=ninv(p/100);return Math.abs(L)<1e-10?M*Math.exp(z*S):M*Math.pow(1+L*S*z,1/L)}
+function cl(pct){if(pct==null)return{lbl:'N/A',c:'cna',dot:'#94a3b8'};if(pct<3)return{lbl:'Extremely SGA (<3rd)',c:'csga',dot:'#dc2626'};if(pct<10)return{lbl:'SGA (<10th %ile)',c:'csga',dot:'#ef4444'};if(pct>97)return{lbl:'Extremely LGA (>97th)',c:'clga',dot:'#d97706'};if(pct>90)return{lbl:'LGA (>90th %ile)',c:'clga',dot:'#f59e0b'};return{lbl:'AGA (10th–90th)',c:'caga',dot:'#16a34a'}}
+function zc(z){if(z<-2)return'zn2';if(z<-1)return'zn1';if(z>2)return'zp2';if(z>1)return'zp1';return'zok'}
+
+function calculate(){
+  document.getElementById('gaerr').classList.remove('show');
+  document.getElementById('measerr').classList.remove('show');
+  const sex=document.querySelector('input[name="sex"]:checked').value;
+  const gaW=parseInt(document.getElementById('gaw').value);
+  const gaD=parseInt(document.getElementById('gad').value)||0;
+  const wt=parseFloat(document.getElementById('iwt').value);
+  const len=parseFloat(document.getElementById('ilen').value);
+  const hc=parseFloat(document.getElementById('ihc').value);
+  if(isNaN(gaW)||gaW<22||gaW>50){document.getElementById('gaerr').classList.add('show');document.getElementById('gaw').focus();return}
+  if(isNaN(wt)&&isNaN(len)&&isNaN(hc)){document.getElementById('measerr').classList.add('show');return}
+  const wks=gaW+gaD/7;
+  const sE=sex==='male'?'♂':'♀';
+  const sL=sex==='male'?'Male (Boy)':'Female (Girl)';
+  const wtR=!isNaN(wt)?dc(wt,sex,'weight',wks):null;
+  const lenR=!isNaN(len)?dc(len,sex,'length',wks):null;
+  const hcR=!isNaN(hc)?dc(hc,sex,'hc',wks):null;
+  document.getElementById('rt').textContent=sE+' '+sL+' — '+gaW+'w '+gaD+'d PMA';
+  document.getElementById('rs').textContent=wks.toFixed(2)+' decimal weeks post-menstrual age';
+  document.getElementById('rd').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const row=document.getElementById('mrow');row.innerHTML='';
+  [{lbl:'Weight',ico:'⚖️',val:wt,unit:'g',res:wtR},{lbl:'Length',ico:'📏',val:len,unit:'cm',res:lenR},{lbl:'HC',ico:'🔵',val:hc,unit:'cm',res:hcR}].forEach(p=>{
+    const mc=document.createElement('div');mc.className='mc';
+    if(p.res){
+      const c2=cl(p.res.pct),z2=zc(p.res.z),pos=Math.max(2,Math.min(98,p.res.pct)),sgn=p.res.z>=0?'+':'';
+      mc.innerHTML='<div class="mch"><span class="ml">'+p.ico+' '+p.lbl+'</span><span class="mv">'+p.val+' '+p.unit+'</span></div>'
+        +'<div class="mcb"><div><div class="pr"><div class="pb">'+p.res.pct.toFixed(1)+'</div><div class="ps2">th %ile</div></div>'
+        +'<div><span class="zb '+z2+'">Z = '+sgn+p.res.z+'</span></div>'
+        +'<span class="cp '+c2.c+'"><span class="cdot" style="background:'+c2.dot+'"></span>'+c2.lbl+'</span></div>'
+        +'<div><div class="gb"><div class="gbt"><div class="gbth" style="left:'+pos+'%"></div></div>'
+        +'<div class="gbl"><span>3rd</span><span>10th</span><span>50th</span><span>90th</span><span>97th</span></div></div>'
+        +'<div class="mm">Median: <b>'+(p.unit==='g'?Math.round(p.res.M):p.res.M.toFixed(1))+' '+p.unit+'</b></div></div></div>';
+    } else {
+      mc.innerHTML='<div class="mch"><span class="ml">'+p.ico+' '+p.lbl+'</span><span class="mv" style="color:#94a3b8">Not entered</span></div>'
+        +'<div class="mcb" style="padding:16px"><div style="font-size:32px;font-family:\'JetBrains Mono\',monospace;color:#e2e8f0">—</div></div>';
+    }
+    row.appendChild(mc);
+  });
+  const sb=document.getElementById('srows');sb.innerHTML='';
+  [{n:'Weight for GA',ico:'⚖️',res:wtR},{n:'Length for GA',ico:'📏',res:lenR},{n:'HC for GA',ico:'🔵',res:hcR}].forEach(it=>{
+    const c2=it.res?cl(it.res.pct):{lbl:'Not entered',c:'cna',dot:'#94a3b8'};
+    const d=document.createElement('div');d.className='sr';
+    d.innerHTML='<div><div class="sn">'+it.ico+' '+it.n+'</div>'
+      +'<div class="sp">'+(it.res?it.res.pct.toFixed(1)+'th %ile · Z='+(it.res.z>=0?'+':'')+it.res.z:'—')+'</div></div>'
+      +'<span class="cp '+c2.c+'" style="white-space:nowrap;flex-shrink:0"><span class="cdot" style="background:'+c2.dot+'"></span>'+c2.lbl+'</span>';
+    sb.appendChild(d);
+  });
+  const r=document.getElementById('res');r.classList.add('on');
+  setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),80);
+  buildRef(sex);
+}
+
+function resetForm(){
+  ['gaw','gad','iwt','ilen','ihc'].forEach(id=>{const e=document.getElementById(id);e.value=id==='gad'?'0':'';e.classList.remove('ok')});
+  document.getElementById('sm').checked=true;
+  document.getElementById('gaerr').classList.remove('show');
+  document.getElementById('measerr').classList.remove('show');
+  document.getElementById('res').classList.remove('on');
+  buildRef('male');window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function buildRef(sex){
+  const tb=document.getElementById('rbody');tb.innerHTML='';
+  LMS[sex].weight.forEach(r=>{const[wk,L,M,S]=r;const tr=document.createElement('tr');tr.innerHTML='<td>'+wk+'</td>'+[3,10,50,90,97].map(p=>'<td>'+Math.round(pv(p,L,M,S))+'</td>').join('');tb.appendChild(tr)});
+  document.getElementById('rsl').textContent=sex==='male'?'♂ Boys':'♀ Girls';
+}
+
+function toggleRef(){
+  const btn=document.getElementById('rtbtn'),wrap=document.getElementById('rwrap');
+  const o=wrap.classList.toggle('open');btn.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);
+}
+
+document.querySelectorAll('.fld input').forEach(i=>i.addEventListener('input',()=>i.classList.toggle('ok',i.value.trim()!=='')));
+document.querySelectorAll('input[name="sex"]').forEach(e=>e.addEventListener('change',ev=>buildRef(ev.target.value)));
+buildRef('male');
+</script>
+</body>
+</html>
