@@ -1,0 +1,12 @@
+{
+  "name": "fenton-growth-calculator",
+  "version": "1.0.0",
+  "description": "Fenton 2013 preterm growth percentile calculator",
+  "scripts": {
+    "test": "jest --verbose",
+    "test:coverage": "jest --coverage"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
